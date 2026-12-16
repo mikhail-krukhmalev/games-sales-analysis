@@ -1,0 +1,43 @@
+import numpy as np
+from load_data import load_games
+
+
+def run_numpy_analysis():
+    games = load_games()
+
+    global_sales = np.array([g["global_sales"] for g in games])
+    na_sales = np.array([g["na_sales"] for g in games])
+    eu_sales = np.array([g["eu_sales"] for g in games])
+    jp_sales = np.array([g["jp_sales"] for g in games])
+
+    mean_val = np.mean(global_sales)
+    median_val = np.median(global_sales)
+    std_val = np.std(global_sales)
+    min_val = np.min(global_sales)
+    max_val = np.max(global_sales)
+    p90_val = np.percentile(global_sales, 90)
+
+    hits_count = int(np.sum(global_sales > 1.0))
+    corr_na_eu = np.corrcoef(na_sales, eu_sales)[0, 1]
+    corr_na_jp = np.corrcoef(na_sales, jp_sales)[0, 1]
+
+    lines = [
+        f"Среднее (mean): {mean_val:.2f} млн",
+        f"Медиана (median): {median_val:.2f} млн",
+        f"Стандартное отклонение (std): {std_val:.2f} млн",
+        f"Минимум / Максимум: {min_val:.2f} / {max_val:.2f} млн",
+        f"90-й перцентиль: {p90_val:.2f} млн",
+        f"Игр с продажами > 1 млн: {hits_count}",
+        f"Корреляция продаж NA и EU: {corr_na_eu:.3f}",
+        f"Корреляция продаж NA и JP: {corr_na_jp:.3f}",
+    ]
+
+    for line in lines:
+        print(line)
+
+    with open("results/numpy_stats.txt", "w", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    run_numpy_analysis()
